@@ -1,0 +1,17 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+const PAGES: Record<string, { t: string; d: string; cta: string; go: string; items: [string, string][]; foot: string }> = {
+  business: { t: "Run your business from one page", d: "Keep staff, stock and spending together, and see what needs attention today.", cta: "Set up my business", go: "/app/org?kind=business", foot: "Invite your team with staff access. They can update stock and tasks but can't see salaries or accounts.",
+    items: [["Staff records", "Job, department, contact details, tasks, leave and attendance on one profile."], ["Salaries", "Work out pay with bonuses and unpaid leave, then print a payslip."], ["Warehouse", "Receive, send, move and count stock across locations, with reorder alerts."], ["Suppliers", "Know who supplies each product and how to reach them."], ["Income and expenses", "See where money goes each month and download it for your accountant."], ["Business news", "Headlines for your industry, refreshed through the day."]] },
+  schools: { t: "Run your school or college", d: "Student and staff records stay separate, and fees, salaries and accounts add up on their own.", cta: "Set up my school", go: "/app/org?kind=school", foot: "Teachers get staff access. They can mark attendance but can't see salaries, fees or family contact details.",
+    items: [["Students", "Admission number, class, guardian and status. Import your existing spreadsheet."], ["Staff", "A separate list with roles, departments, leave and salary."], ["Attendance", "Mark a whole class in one go and see each person's record."], ["Fees", "Charge one student, a class or everyone. Track part payments and what's overdue."], ["Income and expenses", "Fees and salaries appear in your accounts without typing them twice."], ["Campus maps", "Upload a blueprint, mark rooms and draw paths. Visitors pick a room and see the way."]] },
+  students: { t: "Spend less time searching and more time learning", d: "Free tools for your course, your money and your days off.", cta: "Set up my student page", go: "/app/student", foot: "Accounts are for people aged 18 or over. Study material, places and news work without an account.",
+    items: [["Free study material", "Textbooks, lessons and open research papers for your course."], ["Career news", "Headlines that match your course and the job you want."], ["Spending", "Set a monthly budget and see what's left."], ["Places to visit", "Well-known sights near your city, with distance and a map."]] } };
+type Props = { params: Promise<{ who: string }> };
+export async function generateMetadata({ params }: Props): Promise<Metadata> { const { who } = await params, p = Object.hasOwn(PAGES, who) ? PAGES[who] : null; return p ? { title: p.t, description: p.d, alternates: { canonical: `/for/${who}` } } : {}; }
+export default async function P({ params }: Props) {
+  const { who } = await params, p = Object.hasOwn(PAGES, who) ? PAGES[who] : null;
+  if (!p) notFound();
+  return (<div className="wrap"><h1>{p.t}</h1><p className="lead">{p.d}</p><div className="row"><a className="btn big" href={p.go}>{p.cta}</a>{who === "students" && <><a className="btn ghost big" href="/study">Find study material</a><a className="btn ghost big" href="/places">Find places</a></>}</div>
+    <div className="folders">{p.items.map(([h, d]) => <section key={h}><h2>{h}</h2><p>{d}</p></section>)}</div><p className="lead">{p.foot}</p></div>);
+}

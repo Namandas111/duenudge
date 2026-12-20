@@ -1,0 +1,1 @@
+export default function sitemap() { return ["", "/tools/late-fee-calculator", "/tools/overdue-invoice-email", "/tools/quote-follow-up-email", "/news", "/study", "/places", "/for/business", "/for/schools", "/for/students", "/contact", "/privacy", "/terms"].map((p) => ({ url: process.env.SITE_URL + p })); }

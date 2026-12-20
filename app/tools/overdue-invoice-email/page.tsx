@@ -1,0 +1,4 @@
+import { MailGen } from "@/ui/Tools";
+export const metadata = { title: "Overdue invoice email generator", description: "Write a payment reminder in the right tone, from a friendly check-in to a final notice. Free, no account needed.", alternates: { canonical: "/tools/overdue-invoice-email" } };
+export default function P() { return <div className="wrap"><h1>Overdue invoice email generator</h1><p className="lead">Pick a tone, fill in what you know and copy the result. Nothing you type here leaves your browser.</p><MailGen />
+  <h2>Which tone when?</h2><p>Start friendly the day after the due date, since most late payments are oversights. Ask for a payment date after a week. Send a final notice at around 30 days, and only promise steps you're ready to take.</p><p><a className="btn" href="/signup">Get these ready on the right day</a></p></div>; }

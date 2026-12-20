@@ -1,0 +1,4 @@
+import { FeeCalc } from "@/ui/Tools";
+export const metadata = { title: "Late fee calculator for invoices", description: "Work out the late fee and new balance on an overdue invoice. Free, no account needed.", alternates: { canonical: "/tools/late-fee-calculator" } };
+export default function P() { return <div className="wrap"><h1>Invoice late fee calculator</h1><p className="lead">Enter the invoice and your monthly rate. The fee is charged by the day.</p><FeeCalc />
+  <h2>How it's worked out</h2><p>Amount × monthly rate × days late ÷ 30. It's simple interest, so you aren't charging interest on interest.</p><h2>Can you charge it?</h2><p>Usually only if your contract or invoice terms said so before the work began. Many places also cap the rate, so check your local rules. This is general information, not legal advice.</p><p><a className="btn" href="/signup">Track late fees automatically</a></p></div>; }

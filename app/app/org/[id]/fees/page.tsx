@@ -1,0 +1,17 @@
+import { notFound } from "next/navigation";
+import Act from "@/ui/Act";
+import Form from "@/ui/Form";
+import { money, nice, today } from "@/lib/nudge";
+import { adminSpace, list } from "@/lib/org";
+import { addCharges, payCharge, removeCharge } from "@/lib/org-actions";
+export const metadata = { title: "Fees" };
+export default async function P({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ all?: string }> }) {
+  const { id } = await params, { all } = await searchParams, { o, run } = await adminSpace(id);
+  if (o.kind !== "school") notFound();
+  const kids = await list(id, "student", { active: true }), classes = [...new Set(kids.map((k) => String(k.data.class ?? "")).filter(Boolean))].sort();
+  const rows = (await run(async (c) => (await c.query("select k.*, r.name, r.data->>'class' cls, coalesce((select sum(amount) from ledger where ref=k.id),0)::bigint paid from charges k join records r on r.id=k.student_id where k.org_id=$1 order by k.due, r.name limit 5000", [id])).rows)), open = rows.filter((r) => r.paid < r.amount), late = open.filter((r) => r.due < today()), owed = (xs: typeof rows) => xs.reduce((a, r) => a + r.amount - r.paid, 0);
+  return (<><h1>Fees</h1><div className="sums"><div className="slip">Collected<b>{money(rows.reduce((a, r) => a + r.paid, 0), o.currency)}</b></div><div className="slip canary">Still to collect<b>{money(owed(open), o.currency)}</b></div><div className="slip pink">Overdue<b>{money(owed(late), o.currency)}</b></div></div>
+    <h2>Add a fee</h2><div className="slip"><Form action={addCharges.bind(null, id)} label="Add fee"><div className="grid2"><label>Who pays<select name="who" required defaultValue=""><option value="" disabled>Choose</option><option value="all">All active students</option><optgroup label="One class">{classes.map((c) => <option key={c} value={`class:${c}`}>{c}</option>)}</optgroup><optgroup label="One student">{kids.map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}</optgroup></select></label><label>Fee name<input name="title" maxLength={120} placeholder="Term 1 tuition" required /></label><label>Amount for each student, {o.currency}<input name="amount" type="number" min="0.01" step="0.01" required /></label><label>Due<input name="due" type="date" required /></label></div></Form></div>
+    <div className="row between"><h2>{all ? "All fees" : "Unpaid fees"}</h2><a href={all ? "?" : "?all=1"}>{all ? "Show unpaid only" : "Show paid too"}</a></div>
+    {(all ? rows : open).length ? <div className="tbl"><table><thead><tr><th>Student</th><th>Fee</th><th>Due</th><th className="num">Balance</th><th>Payment</th></tr></thead><tbody>{(all ? rows : open).slice(0, 500).map((r) => <tr key={r.id}><td>{r.name}<br /><span className="small">{r.cls}</span></td><td>{r.title}</td><td className={r.paid < r.amount && r.due < today() ? "late" : ""}>{nice(r.due)}</td><td className="num">{r.paid >= r.amount ? <span className="paid">Paid</span> : money(r.amount - r.paid, o.currency)}</td><td>{r.paid < r.amount && <Form key={r.paid} cls="inline" action={payCharge.bind(null, id, r.id)} label="Record"><label><span className="hide">Amount paid by {r.name}</span><input name="amount" type="number" min="0.01" step="0.01" defaultValue={(r.amount - r.paid) / 100} required /></label></Form>}{r.paid === 0 && <Act run={removeCharge.bind(null, id, r.id)} label="Remove fee" ask="Remove this fee?" />}</td></tr>)}</tbody></table></div> : <p>Nothing to collect.</p>}</>);
+}
